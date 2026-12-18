@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Prediction</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 32px 16px; }
+    .card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 26px; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    p.sub { color: #94a3b8; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; }
+    input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+    button { margin-top: 16px; background: #10b981; color: #052e16; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
+    .out { margin-top: 18px; padding: 14px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎓 Student Performance Predictor</h1>
+    <p class="sub" id="meta">Linear Regression trained on <code>student_data.csv</code></p>
+    <div class="grid">
+      <label>Study Hours / Day<input id="hrs" type="number" step="0.5" min="0" max="16" value="6" /></label>
+      <label>Attendance (%)<input id="att" type="number" min="0" max="100" value="85" /></label>
+      <label>Previous Score (%)<input id="prev" type="number" min="0" max="100" value="75" /></label>
+    </div>
+    <button onclick="predict()">Predict Final Score</button>
+    <div id="out" class="out"></div>
+  </div>
+  <script>
+    fetch('/api/metrics').then(r => r.json()).then(d => {
+      document.getElementById('meta').textContent = `OLS Regression trained on ${d.samples} records · R² = ${d.r2} · MSE = ${d.mse}`;
+    }).catch(() => {});
+
+    async function predict() {
+      const box = document.getElementById('out');
+      box.style.display = 'block';
+      const r = await fetch('/api/predict', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          hours_studied: Number(document.getElementById('hrs').value),
+          attendance: Number(document.getElementById('att').value),
+          previous_score: Number(document.getElementById('prev').value)
+        })
+      });
+      const d = await r.json();
+      box.innerHTML = `<strong style="font-size:1.2rem;color:#34d399">Predicted Score: ${d.predicted_score}% (${d.outcome})</strong>`;
+    }
+  </script>
+</body>
+</html>

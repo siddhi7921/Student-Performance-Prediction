@@ -1,45 +1,31 @@
-# Student Performance Prediction Project
-
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error, r2_score
-
-# Load dataset
-data = pd.read_csv('student_data.csv')
-
-# Show first 5 rows
-print(data.head())
-
-# Check missing values
-print(data.isnull().sum())
-
-# Features and target
-X = data[['hours_studied', 'attendance', 'previous_score']]
-y = data['final_result']
-
-# Split data
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-
-# Train model
-model = LinearRegression()
-model.fit(X_train, y_train)
-
-# Predictions
-y_pred = model.predict(X_test)
-
-# Model evaluation
-print("Mean Squared Error:", mean_squared_error(y_test, y_pred))
-print("R2 Score:", r2_score(y_test, y_pred))
-
-# Visualization
-plt.scatter(y_test, y_pred)
-plt.xlabel("Actual Marks")
-plt.ylabel("Predicted Marks")
-plt.title("Actual vs Predicted Results")
-plt.show()
+hours_studied,attendance,previous_score,final_result
+2.5,68,54,56
+3.0,72,58,60
+3.5,75,62,64
+4.0,78,65,68
+4.5,80,67,71
+5.0,82,70,74
+5.5,84,73,77
+6.0,85,75,80
+6.5,88,78,83
+7.0,90,82,86
+7.5,91,84,88
+8.0,93,86,91
+8.5,95,89,93
+9.0,96,92,95
+1.5,58,45,48
+2.0,62,50,52
+3.2,70,60,61
+4.8,81,69,73
+5.8,86,74,79
+6.8,89,80,85
+7.2,92,83,88
+8.2,94,88,92
+9.5,98,94,97
+1.0,52,40,42
+2.8,66,55,58
+4.2,77,66,69
+5.2,83,71,75
+6.2,87,77,82
+7.8,92,85,90
+8.8,96,90,94
